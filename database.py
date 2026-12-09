@@ -62,12 +62,15 @@ class TicketMessage(Base):
 class Database:
     def __init__(self, db_url=None):
         if db_url is None:
-            # Создаем папку data если её нет
-            data_dir = Path("data")
-            data_dir.mkdir(exist_ok=True)
+            db_url = os.getenv("DATABASE_URL")
+
+        if db_url is None:
+            # DATA_DIR можно указать при деплое, чтобы БД попадала на постоянный volume
+            data_dir = Path(os.getenv("DATA_DIR", "data"))
+            data_dir.mkdir(parents=True, exist_ok=True)
             
             # Путь к БД внутри папки data
-            db_path = data_dir / 'hostile_rust.db'
+            db_path = data_dir / os.getenv("DB_FILENAME", "hostile_rust.db")
             old_db = Path("hostile_rust.db")
             
             print("="*50)
@@ -114,7 +117,11 @@ class Database:
             
             db_url = f'sqlite:///{db_path.absolute()}'
             print(f"📁 Путь к базе данных: {db_path.absolute()}")
-        
+        elif db_url.startswith("sqlite:///"):
+            # Для внешнего sqlite-пути тоже создаём родительскую папку
+            external_db = Path(db_url[len("sqlite:///"):])
+            external_db.parent.mkdir(parents=True, exist_ok=True)
+
         self.db_path = db_url
         # Добавляем параметры для корректной работы
         self.engine = create_engine(db_url, connect_args={'check_same_thread': False})
