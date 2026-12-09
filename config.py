@@ -6,7 +6,7 @@ GROUP_ID = int(os.getenv('GROUP_ID'))
 ADMIN_IDS = [int(id) for id in os.getenv('ADMIN_IDS', '').split(',')]
 
 # Ссылки
-SHOP_URL = "https://hostilerust.gamestores.app/"
+SHOP_URL = "https://shop.hostile-rust.ru/"
 DISCORD_URL = "https://discord.gg/D6Rn6aXDhX"
 VK_GROUP_URL = "https://vk.com/hostile_rust"
 
